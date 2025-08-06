@@ -1,0 +1,997 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Validation Mobile App Proposal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1a1a1a',
+                        'secondary': '#f3f4f6',
+                        'accent': '#2563eb',
+                        'neutral': '#374151',
+                        'base-100': '#ffffff',
+                        'base-200': '#f9fafb',
+                        'base-300': '#e5e7eb',
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-overlay {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(107, 114, 128, 0.05) 100%);
+        }
+        
+        .motion-grain {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .motion-grain::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(107, 114, 128, 0.1) 0%, transparent 50%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .toc-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid #e5e7eb;
+            overflow-y: auto;
+            z-index: 1000;
+            padding: 2rem 1.5rem;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+        
+        .toc-link {
+            transition: all 0.3s ease;
+        }
+        
+        .toc-link:hover {
+            color: #2563eb;
+            transform: translateX(4px);
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+            margin: 4rem 0;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f3f4f6;
+        }
+        
+        .citation-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+        
+        .citation-link:hover {
+            border-bottom-color: #2563eb;
+        }
+        
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .bento-main {
+            background: linear-gradient(135deg, #1a1a1a 0%, #374151 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bento-side {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .bento-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-left: 4px solid #2563eb;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 1024px) {
+            .toc-fixed {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+                line-height: 1.2;
+            }
+            .hero-content p {
+                font-size: 1rem;
+            }
+            .bento-main {
+                padding: 1.5rem;
+            }
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .bento-card,
+            .highlight-box,
+            .section-divider,
+            .chart-container,
+            .bg-white {
+                word-wrap: break-word;
+            }
+        }
+    </style>
+  </head>
+
+  <body class="font-sans bg-base-200 text-primary">
+    <!-- Fixed Table of Contents -->
+    <nav class="toc-fixed">
+      <div class="mb-8">
+        <h3 class="font-serif text-lg font-semibold text-primary mb-4">Contents</h3>
+        <ul class="space-y-3 text-sm">
+          <li>
+            <a href="#executive-summary" class="toc-link block text-neutral hover:text-accent">Executive Summary</a>
+          </li>
+          <li>
+            <a href="#objectives-scope" class="toc-link block text-neutral hover:text-accent">Objectives & Scope</a>
+          </li>
+          <li>
+            <a href="#technical-approach" class="toc-link block text-neutral hover:text-accent">Technical Approach</a>
+          </li>
+          <li>
+            <a href="#project-timeline" class="toc-link block text-neutral hover:text-accent">Project Timeline</a>
+          </li>
+          <li>
+            <a href="#cost-estimates" class="toc-link block text-neutral hover:text-accent">Cost Estimates</a>
+          </li>
+          <li>
+            <a href="#team-credentials" class="toc-link block text-neutral hover:text-accent">Team & Credentials</a>
+          </li>
+          <li>
+            <a href="#why-choose-us" class="toc-link block text-neutral hover:text-accent">Why Choose Us</a>
+          </li>
+          <li>
+            <a href="#data-privacy" class="toc-link block text-neutral hover:text-accent">Data Privacy & Compliance</a>
+          </li>
+          <li>
+            <a href="#next-steps" class="toc-link block text-neutral hover:text-accent">Next Steps</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-base-300">
+        <div class="flex items-center space-x-2 text-xs text-neutral">
+          <i class="fas fa-mobile-alt"></i>
+          <span>Mobile App Proposal</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero Section with Bento Layout -->
+      <section class="gradient-overlay motion-grain">
+        <div class="container mx-auto px-4 md:px-8 py-12 md:py-16">
+          <div class="bento-grid">
+            <div class="bento-main">
+              <div class="hero-content">
+                <h1 class="font-serif text-4xl md:text-5xl font-bold mb-6 leading-tight">
+                  <em>Drug Validation</em>
+                  <br>
+                  Mobile Application
+                </h1>
+                <p class="text-xl text-gray-200 mb-8 leading-relaxed">
+                  Empowering Nigerian consumers to verify pharmaceutical authenticity through advanced barcode scanning and NAFDAC database integration.
+                </p>
+                <div class="flex items-center space-x-6 text-sm text-gray-300">
+                  <div class="flex items-center space-x-2">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>NAFDAC Compliant</span>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>iOS & Android</span>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    <i class="fas fa-qrcode"></i>
+                    <span>GS1 DataMatrix</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-side">
+              <div class="bento-card">
+                <div class="flex items-center space-x-3 mb-3">
+                  <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-check-circle text-accent"></i>
+                  </div>
+                  <h3 class="font-semibold text-primary">Authenticity</h3>
+                </div>
+                <p class="text-sm text-neutral">Real-time verification against NAFDAC's official database</p>
+              </div>
+
+              <div class="bento-card">
+                <div class="flex items-center space-x-3 mb-3">
+                  <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-user-shield text-accent"></i>
+                  </div>
+                  <h3 class="font-semibold text-primary">Safety</h3>
+                </div>
+                <p class="text-sm text-neutral">Protecting patients from counterfeit and expired medications</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Executive Summary -->
+      <section id="executive-summary" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Executive Summary</h2>
+
+          <div class="prose prose-lg max-w-none">
+            <h3 class="font-serif text-2xl font-semibold text-primary mb-4">App Purpose: NAFDAC Drug Barcode Verification</h3>
+            <p class="text-neutral leading-relaxed mb-6">
+              The primary objective of the <strong>"Drug Validation" mobile application</strong> is to empower end consumers in Nigeria to directly verify the authenticity of pharmaceutical products by scanning barcodes and cross-referencing them with the <a href="https://nafdac.gov.ng/wp-content/uploads/Files/Resources/Regulations/REGULATIONS_2021/NAFDAC-Pharmaceutical-Products-Traceability-Regulations-2024.pdf" class="citation-link" target="_blank">National Agency for Food and Drug Administration and Control (NAFDAC) database</a>. This initiative directly addresses the critical public health issue of substandard and falsified (SF) medicines, which pose significant risks to patient safety and treatment efficacy.
+            </p>
+
+            <div class="highlight-box">
+              <h4 class="font-semibold text-primary mb-2">Key Benefits</h4>
+              <ul class="list-disc pl-5 space-y-2 text-neutral">
+                <li><strong>Authenticity Assurance:</strong> Instantly verify if drugs are genuine and registered with NAFDAC</li>
+                <li><strong>Enhanced Patient Safety:</strong> Prevent consumption of harmful or ineffective medications</li>
+                <li><strong>Regulatory Compliance:</strong> Support NAFDAC's efforts for drug quality and traceability</li>
+              </ul>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-primary mb-4 mt-8">Addressing Current Market Gaps</h3>
+            <p class="text-neutral leading-relaxed mb-6">
+              While NAFDAC has introduced verification tools like the "Scan-to-Verify" app, <a href="https://fij.ng/article/reporters-diary-i-tested-4-nafdac-drug-verification-tools-two-were-useless/" class="citation-link" target="_blank">reports indicate significant operational challenges and failures with the existing system</a>. The proposed "Drug Validation" app aims to address these gaps by focusing on robust development, rigorous testing, and a user-centric design to ensure high reliability and usability.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Objectives & Scope -->
+      <section id="objectives-scope" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Objectives & Scope</h2>
+
+          <div class="grid md:grid-cols-2 gap-8 mb-12">
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <h3 class="font-serif text-xl font-semibold text-primary mb-4">Core Functionality</h3>
+              <ul class="space-y-3 text-neutral">
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-camera text-accent mt-1"></i>
+                  <span><strong>Real-time Barcode Scanning:</strong> GS1 Data Matrix and GS1-128 linear barcodes</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-database text-accent mt-1"></i>
+                  <span><strong>Database Lookup:</strong> Query NAFDAC's Greenbook and traceability systems</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-bell text-accent mt-1"></i>
+                  <span><strong>User Notifications:</strong> Clear valid/invalid product status</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <h3 class="font-serif text-xl font-semibold text-primary mb-4">Additional Features</h3>
+              <ul class="space-y-3 text-neutral">
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-history text-accent mt-1"></i>
+                  <span><strong>History Log:</strong> Review past scans and verification results</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-layer-group text-accent mt-1"></i>
+                  <span><strong>Batch Scanning:</strong> Multiple barcode verification</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-wifi-slash text-accent mt-1"></i>
+                  <span><strong>Offline Caching:</strong> Limited functionality without internet</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-globe text-accent mt-1"></i>
+                  <span><strong>Multi-Language Support:</strong> English and local languages</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-accent/5 p-8 rounded-lg border border-accent/20">
+            <h3 class="font-serif text-xl font-semibold text-primary mb-4">NAFDAC 2D Barcode Compliance (GS1 DataMatrix)</h3>
+            <p class="text-neutral leading-relaxed mb-4">
+              The app will strictly adhere to <a href="https://nafdac.gov.ng/wp-content/uploads/Files/Resources/Regulations/REGULATIONS_2021/NAFDAC-Pharmaceutical-Products-Traceability-Regulations-2024.pdf" class="citation-link" target="_blank">NAFDAC's Pharmaceutical Products Traceability Regulations, 2024</a>, which mandate the use of GS1 standards for unique identifiers and data carriers on drug packaging.
+            </p>
+            <div class="grid md:grid-cols-2 gap-6 mt-6">
+              <div>
+                <h4 class="font-semibold text-primary mb-2">Data Elements Encoded:</h4>
+                <ul class="text-sm text-neutral space-y-1">
+                  <li>• Global Trade Item Number (GTIN)</li>
+                  <li>• Batch or lot number</li>
+                  <li>• Expiry date (YYMMDD format)</li>
+                  <li>• Unique serial number</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-semibold text-primary mb-2">Packaging Levels:</h4>
+                <ul class="text-sm text-neutral space-y-1">
+                  <li>• <strong>Primary & Secondary:</strong> GS1 Data Matrix</li>
+                  <li>• <strong>Tertiary:</strong> GS1 Data Matrix or GS1-128</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Technical Approach -->
+      <section id="technical-approach" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Technical Approach</h2>
+
+          <div class="space-y-8">
+            <div class="bg-white p-8 rounded-lg border border-base-300">
+              <h3 class="font-serif text-2xl font-semibold text-primary mb-4">Platform Strategy</h3>
+              <p class="text-neutral leading-relaxed mb-6">
+                The "Drug Validation" mobile application will be developed to ensure broad accessibility across iOS and Android platforms. The decision between native and cross-platform development will be based on performance requirements, budget considerations, and long-term maintenance needs.
+              </p>
+
+              <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-base-200 p-4 rounded-lg">
+                  <h4 class="font-semibold text-primary mb-2">Native Development</h4>
+                  <ul class="text-sm text-neutral space-y-1">
+                    <li>• Swift/SwiftUI for iOS</li>
+                    <li>• Kotlin/Jetpack Compose for Android</li>
+                    <li>• Optimal performance and hardware access</li>
+                  </ul>
+                </div>
+                <div class="bg-base-200 p-4 rounded-lg">
+                  <h4 class="font-semibold text-primary mb-2">Cross-Platform</h4>
+                  <ul class="text-sm text-neutral space-y-1">
+                    <li>• Flutter or React Native</li>
+                    <li>• Single codebase for both platforms</li>
+                    <li>• Cost and time efficiency</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-lg border border-base-300">
+              <h3 class="font-serif text-2xl font-semibold text-primary mb-4">Architecture: Client-Server Model</h3>
+              <p class="text-neutral leading-relaxed mb-6">
+                The architectural design follows a client-server model with <strong>RESTful API integration</strong> with NAFDAC's backend systems. This approach ensures efficient and secure data exchange between the app and NAFDAC's verification services.
+              </p>
+
+              <div class="bg-accent/5 p-6 rounded-lg">
+                <h4 class="font-semibold text-primary mb-3">Integration Points</h4>
+                <ul class="space-y-2 text-neutral">
+                  <li class="flex items-start space-x-3">
+                    <i class="fas fa-check text-accent mt-1"></i>
+                    <span>NAFDAC Greenbook database queries</span>
+                  </li>
+                  <li class="flex items-start space-x-3">
+                    <i class="fas fa-check text-accent mt-1"></i>
+                    <span>Traceability system API integration</span>
+                  </li>
+                  <li class="flex items-start space-x-3">
+                    <i class="fas fa-check text-accent mt-1"></i>
+                    <span>Barcode verification service calls</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-lg border border-base-300">
+              <h3 class="font-serif text-2xl font-semibold text-primary mb-4">Security Framework</h3>
+              <p class="text-neutral leading-relaxed mb-6">
+                Security is paramount for handling sensitive pharmaceutical information and user data. The app will implement multiple layers of protection to ensure data integrity and privacy.
+              </p>
+
+              <div class="grid md:grid-cols-3 gap-4">
+                <div class="text-center p-4 bg-base-200 rounded-lg">
+                  <i class="fas fa-lock text-2xl text-accent mb-2"></i>
+                  <h4 class="font-semibold text-primary">Encryption</h4>
+                  <p class="text-sm text-neutral">HTTPS/TLS for data in transit</p>
+                </div>
+                <div class="text-center p-4 bg-base-200 rounded-lg">
+                  <i class="fas fa-key text-2xl text-accent mb-2"></i>
+                  <h4 class="font-semibold text-primary">API Security</h4>
+                  <p class="text-sm text-neutral">Secure key management</p>
+                </div>
+                <div class="text-center p-4 bg-base-200 rounded-lg">
+                  <i class="fas fa-shield-alt text-2xl text-accent mb-2"></i>
+                  <h4 class="font-semibold text-primary">Compliance</h4>
+                  <p class="text-sm text-neutral">
+                    <a href="https://cert.gov.ng/ngcert/resources/Nigeria_Data_Protection_Act_2023.pdf" class="citation-link" target="_blank">NDPA 2023</a> compliance
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Project Timeline -->
+      <section id="project-timeline" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Project Timeline (Phased Approach)</h2>
+
+          <div class="space-y-6">
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-primary">Phase 1: Requirements & Design</h3>
+                <span class="bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">2 Weeks</span>
+              </div>
+              <p class="text-neutral mb-4">Stakeholder workshops, user research, functional & non-functional requirements specification, wireframing, UI/UX design, technical architecture finalization.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Stakeholder Workshops</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">UI/UX Design</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Technical Architecture</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-primary">Phase 2: MVP Development</h3>
+                <span class="bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">4 Weeks</span>
+              </div>
+              <p class="text-neutral mb-4">Environment setup, core feature development (barcode scanning, UI, data extraction, network layer), basic user notification, initial security implementation.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Barcode Scanning</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">NAFDAC API Integration</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Basic Notifications</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-primary">Phase 3: Full Feature Build & Testing</h3>
+                <span class="bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">6 Weeks</span>
+              </div>
+              <p class="text-neutral mb-4">Development of additional features (history log, batch scan, offline caching, multi-language support), server-side enhancements, rigorous testing.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">History Log</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Batch Scanning</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Offline Caching</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Multi-language</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-primary">Phase 4: Deployment & UAT</h3>
+                <span class="bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">2 Weeks</span>
+              </div>
+              <p class="text-neutral mb-4">App Store submission (iOS), Google Play Store submission (Android), server deployment, User Acceptance Testing (UAT), final adjustments, go-live.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">App Store Submission</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">UAT Testing</span>
+                <span class="bg-base-200 px-3 py-1 rounded-full text-sm text-neutral">Go-Live</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Cost Estimates -->
+      <section id="cost-estimates" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Cost Estimates (Nigerian Naira - ₦)</h2>
+
+          <div class="bg-white rounded-lg border border-base-300 overflow-hidden mb-8">
+            <div class="bg-base-200 px-6 py-4 border-b border-base-300">
+              <h3 class="font-serif text-xl font-semibold text-primary">Development Costs Breakdown</h3>
+            </div>
+            <div class="p-6">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 bg-base-200 rounded-lg">
+                  <div>
+                    <h4 class="font-semibold text-primary">Development (MVP)</h4>
+                    <p class="text-sm text-neutral">Core functionality: barcode scan, NAFDAC lookup, basic notifications</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-lg font-bold text-primary">₦8M - ₦12M</div>
+                    <div class="text-sm text-neutral">Medium to high complexity</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-base-200 rounded-lg">
+                  <div>
+                    <h4 class="font-semibold text-primary">Development (Full Build)</h4>
+                    <p class="text-sm text-neutral">Additional features: history log, batch scan, offline caching, multi-language</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-lg font-bold text-primary">₦10M - ₦15M</div>
+                    <div class="text-sm text-neutral">Enhanced features & testing</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-accent/10 rounded-lg border border-accent/20">
+                  <div>
+                    <h4 class="font-semibold text-primary">Total Development Cost</h4>
+                    <p class="text-sm text-neutral">Complete app development and testing</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xl font-bold text-accent">₦18M - ₦27M</div>
+                    <div class="text-sm text-neutral">MVP + Full Build</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <h3 class="font-serif text-xl font-semibold text-primary mb-4">Deployment Fees</h3>
+              <div class="space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-base-300">
+                  <span class="text-neutral">iOS App Store (Annual)</span>
+                  <span class="font-semibold text-primary">₦150,000</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-neutral">Android Google Play (One-time)</span>
+                  <span class="font-semibold text-primary">₦40,000</span>
+                </div>
+              </div>
+              <p class="text-xs text-neutral mt-4">
+                *Based on <a href="https://appfur.com.ng/how-much-does-it-cost-to-put-an-app-on-the-app-store-in-nigeria/" class="citation-link" target="_blank">current platform fees</a>
+              </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <h3 class="font-serif text-xl font-semibold text-primary mb-4">Annual Maintenance</h3>
+              <div class="text-center py-4">
+                <div class="text-3xl font-bold text-accent mb-2">₦3M - ₦5.5M</div>
+                <p class="text-sm text-neutral">15-20% of development cost</p>
+              </div>
+              <ul class="text-sm text-neutral space-y-2">
+                <li>• Bug fixes and updates</li>
+                <li>• OS compatibility updates</li>
+                <li>• Security patches</li>
+                <li>• Server maintenance</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Team & Credentials -->
+      <section id="team-credentials" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Team & Credentials</h2>
+
+          <div class="bg-white p-8 rounded-lg border border-base-300">
+            <div class="flex items-start space-x-6">
+              <div class="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center">
+                <i class="fas fa-user-tie text-2xl text-accent"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-serif text-2xl font-semibold text-primary mb-2">Lead Developer: Ahmad Muhammad Bashir</h3>
+                <div class="text-accent font-medium mb-4">Chief Technology Officer (CTO), Greenland Agrotech</div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <h4 class="font-semibold text-primary mb-2">Education & Qualifications</h4>
+                    <ul class="space-y-2 text-neutral">
+                      <li class="flex items-start space-x-2">
+                        <i class="fas fa-graduation-cap text-accent mt-1"></i>
+                        <span>B.Sc. Software Engineering (Level 200), Northwest University</span>
+                      </li>
+                      <li class="flex items-start space-x-2">
+                        <i class="fas fa-certificate text-accent mt-1"></i>
+                        <span>National Innovative Diploma in Computer Software Engineering, Digital Bridge Institute</span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-primary mb-2">Contact Information</h4>
+                    <ul class="space-y-2 text-neutral">
+                      <li class="flex items-center space-x-2">
+                        <i class="fas fa-envelope text-accent"></i>
+                        <span>ambashir02@gmail.com</span>
+                      </li>
+                      <li class="flex items-center space-x-2">
+                        <i class="fas fa-phone text-accent"></i>
+                        <span>+234 812 426 0670</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="bg-base-200 p-4 rounded-lg">
+                  <p class="text-neutral leading-relaxed">
+                    <strong>Role & Responsibilities:</strong> Mr. Bashir brings a combination of academic qualifications and practical experience in software engineering and mobile application development. As CTO at Greenland Agrotech, he oversees technological direction and development initiatives, ensuring robust technical execution of the Drug Validation app.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Why Choose Us -->
+      <section id="why-choose-us" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Why Choose Us?</h2>
+
+          <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-code text-2xl text-accent"></i>
+              </div>
+              <h3 class="font-serif text-xl font-semibold text-primary mb-3">Expertise in Mobile Development</h3>
+              <p class="text-neutral leading-relaxed">
+                Proven expertise in both mobile application development and the complexities of integrating with regulatory body systems, ensuring compliant and seamless data exchange with official databases.
+              </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-flag text-2xl text-accent"></i>
+              </div>
+              <h3 class="font-serif text-xl font-semibold text-primary mb-3">Commitment to Nigerian Market</h3>
+              <p class="text-neutral leading-relaxed">
+                Deeply committed to serving the Nigerian market and ensuring full adherence to <a href="https://nafdac.gov.ng/wp-content/uploads/Files/Resources/Regulations/REGULATIONS_2021/NAFDAC-Pharmaceutical-Products-Traceability-Regulations-2024.pdf" class="citation-link" target="_blank">NAFDAC standards</a> and GS1 DataMatrix barcode requirements.
+              </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+                <i class="fas fa-coins text-2xl text-accent"></i>
+              </div>
+              <h3 class="font-serif text-xl font-semibold text-primary mb-3">Cost-Effectiveness</h3>
+              <p class="text-neutral leading-relaxed">
+                Transparent cost estimates in Nigerian Naira, competitive pricing through local expertise, and a phased development approach for optimal resource allocation and maximum value.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-12 bg-accent/5 p-8 rounded-lg border border-accent/20">
+            <h3 class="font-serif text-2xl font-semibold text-primary mb-4">Our Value Proposition</h3>
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <h4 class="font-semibold text-primary mb-2">Technical Excellence</h4>
+                <ul class="space-y-2 text-neutral">
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-accent"></i>
+                    <span>Native and cross-platform development expertise</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-accent"></i>
+                    <span>Secure API integration and data handling</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-accent"></i>
+                    <span>Comprehensive testing and quality assurance</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-semibold text-primary mb-2">Market Understanding</h4>
+                <ul class="space-y-2 text-neutral">
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-accent"></i>
+                    <span>Deep knowledge of Nigerian pharmaceutical landscape</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-accent"></i>
+                    <span>Understanding of local user needs and challenges</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-accent"></i>
+                    <span>Commitment to long-term support and maintenance</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Data Privacy & Compliance -->
+      <section id="data-privacy" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Data Privacy & Compliance (NDPR)</h2>
+
+          <div class="bg-white p-8 rounded-lg border border-base-300 mb-8">
+            <h3 class="font-serif text-2xl font-semibold text-primary mb-4">Adherence to Nigeria Data Protection Regulation</h3>
+            <p class="text-neutral leading-relaxed mb-6">
+              The "Drug Validation" mobile application will be developed and operated in strict adherence to the <a href="https://cert.gov.ng/ngcert/resources/Nigeria_Data_Protection_Act_2023.pdf" class="citation-link" target="_blank">Nigeria Data Protection Regulation (NDPR) 2019 and the Nigeria Data Protection Act (NDPA) 2023</a>. This ensures that all personal data processed by the app is handled with utmost care, security, and transparency.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <div class="bg-base-200 p-4 rounded-lg">
+                <h4 class="font-semibold text-primary mb-2">Legal Framework Compliance</h4>
+                <ul class="text-sm text-neutral space-y-1">
+                  <li>• NDPR 2019 compliance</li>
+                  <li>• NDPA 2023 adherence</li>
+                  <li>• GAID implementation</li>
+                  <li>• NDPC oversight compliance</li>
+                </ul>
+              </div>
+              <div class="bg-base-200 p-4 rounded-lg">
+                <h4 class="font-semibold text-primary mb-2">Penalties Avoidance</h4>
+                <ul class="text-sm text-neutral space-y-1">
+                  <li>• Up to ₦10 million fines</li>
+                  <li>• 2% of annual gross revenue</li>
+                  <li>• Legal and financial risks</li>
+                  <li>• Reputation protection</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <h3 class="font-serif text-xl font-semibold text-primary mb-4">User Data Handling</h3>
+              <ul class="space-y-3 text-neutral">
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-user-check text-accent mt-1"></i>
+                  <span><strong>Explicit Consent:</strong> Clear, unambiguous user consent before data collection</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-compress text-accent mt-1"></i>
+                  <span><strong>Data Minimization:</strong> Collect only necessary data for specified purposes</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-clock text-accent mt-1"></i>
+                  <span><strong>Retention Policies:</strong> Clear data retention and deletion policies</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-eye text-accent mt-1"></i>
+                  <span><strong>Transparency:</strong> Clear privacy policies and user notifications</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <h3 class="font-serif text-xl font-semibold text-primary mb-4">Security Measures</h3>
+              <ul class="space-y-3 text-neutral">
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-lock text-accent mt-1"></i>
+                  <span><strong>Encryption:</strong> TLS/HTTPS for data in transit, AES-256 for data at rest</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-shield-alt text-accent mt-1"></i>
+                  <span><strong>Access Controls:</strong> Role-based access and strong authentication</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-bug text-accent mt-1"></i>
+                  <span><strong>Security Testing:</strong> Regular assessments and penetration testing</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i class="fas fa-exclamation-triangle text-accent mt-1"></i>
+                  <span><strong>Incident Response:</strong> Comprehensive breach notification protocol</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-8 bg-red-50 p-6 rounded-lg border border-red-200">
+            <h3 class="font-serif text-xl font-semibold text-red-800 mb-3">Data Breach Notification Protocol</h3>
+            <p class="text-red-700 mb-4">
+              In compliance with NDPR requirements, the app will implement a robust data breach notification protocol:
+            </p>
+            <ul class="space-y-2 text-red-700">
+              <li>• <strong>72-hour notification</strong> to Nigerian Data Protection Commission (NDPC)</li>
+              <li>• Immediate risk assessment and impact evaluation</li>
+              <li>• Notification to affected data subjects without undue delay</li>
+              <li>• Comprehensive documentation and remediation</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Next Steps -->
+      <section id="next-steps" class="py-16 px-8">
+        <div class="container mx-auto max-w-4xl">
+          <h2 class="font-serif text-4xl font-bold text-primary mb-8">Next Steps</h2>
+
+          <div class="space-y-6">
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm">1</div>
+                <div class="flex-1">
+                  <h3 class="font-serif text-xl font-semibold text-primary mb-2">Confirm Branding Requirements</h3>
+                  <p class="text-neutral mb-4">Finalize and document all branding elements to be incorporated into the app, including logos, color schemes, typography, and any specific brand messaging or guidelines provided by the pharmaceutical company.</p>
+                  <div class="bg-base-200 p-3 rounded-lg">
+                    <p class="text-sm text-neutral"><strong>Expected Outcome:</strong> Approved branding guidelines document</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm">2</div>
+                <div class="flex-1">
+                  <h3 class="font-serif text-xl font-semibold text-primary mb-2">Sign Off on Scope & Timeline</h3>
+                  <p class="text-neutral mb-4">Review and formally approve the detailed project scope, feature list (core and additional), and the proposed phased timeline. This includes agreeing on deliverables for each phase and specific success criteria.</p>
+                  <div class="bg-base-200 p-3 rounded-lg">
+                    <p class="text-sm text-neutral"><strong>Expected Outcome:</strong> Signed project scope and timeline agreement</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg border border-base-300">
+              <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm">3</div>
+                <div class="flex-1">
+                  <h3 class="font-serif text-xl font-semibold text-primary mb-2">Kick Off Detailed Design Workshop</h3>
+                  <p class="text-neutral mb-4">Conduct an intensive workshop involving key stakeholders from the pharmaceutical company and our development team. This workshop will delve deeper into user flows, UI/UX design specifics, technical architecture, and NAFDAC API integration details.</p>
+                  <div class="bg-base-200 p-3 rounded-lg">
+                    <p class="text-sm text-neutral"><strong>Expected Outcome:</strong> Detailed design documents, refined wireframes, and solidified technical approach</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-12 bg-accent/5 p-8 rounded-lg border border-accent/20">
+            <h3 class="font-serif text-2xl font-semibold text-primary mb-4">Project Initiation Timeline</h3>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div class="text-center">
+                <div class="text-2xl font-bold text-accent mb-2">Week 1</div>
+                <p class="text-sm text-neutral">Branding confirmation and scope review</p>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-accent mb-2">Week 2</div>
+                <p class="text-sm text-neutral">Detailed design workshop</p>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-accent mb-2">Week 3</div>
+                <p class="text-sm text-neutral">Development phase begins</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="bg-primary text-white py-12 px-8 mt-16">
+        <div class="container mx-auto max-w-4xl">
+          <div class="grid md:grid-cols-3 gap-8">
+            <div>
+              <h3 class="font-serif text-xl font-semibold mb-4">Contact Information</h3>
+              <div class="space-y-2 text-gray-300">
+                <p class="flex items-center space-x-2">
+                  <i class="fas fa-envelope"></i>
+                  <span>ambashir02@gmail.com</span>
+                </p>
+                <p class="flex items-center space-x-2">
+                  <i class="fas fa-phone"></i>
+                  <span>+234 812 426 0670</span>
+                </p>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-serif text-xl font-semibold mb-4">Key Features</h3>
+              <ul class="space-y-2 text-gray-300 text-sm">
+                <li>• NAFDAC-compliant barcode scanning</li>
+                <li>• Real-time database verification</li>
+                <li>• Multi-language support</li>
+                <li>• Offline caching capabilities</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-serif text-xl font-semibold mb-4">Compliance</h3>
+              <ul class="space-y-2 text-gray-300 text-sm">
+                <li>• NDPR 2019 compliant</li>
+                <li>• NDPA 2023 adherence</li>
+                <li>• GS1 DataMatrix standards</li>
+                <li>• Secure data handling</li>
+              </ul>
+            </div>
+          </div>
+          <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+            <p>&copy; 2025 Drug Validation Mobile App Proposal. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+  </body>
+
+</html>
